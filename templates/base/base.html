@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Sanjay Shop{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    {% block head %}{% endblock %}
+    <style>
+        .chatbot-toggle { position: fixed; bottom: 20px; right: 20px; z-index: 50; }
+        .chatbot-panel { position: fixed; bottom: 80px; right: 20px; width: 360px; max-width: 92vw; height: 520px; background: white; border: 1px solid #e5e7eb; border-radius: 0.5rem; overflow: hidden; display: none; z-index: 50; box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+        .chatbot-panel.active { display: block; }
+    </style>
+    {% load static %}
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-xl font-bold">Sanjay Shop</a>
+            <nav class="flex items-center gap-4">
+                <a class="hover:opacity-90" href="/features/">Features</a>
+                <a class="hover:opacity-90" href="/about/">About</a>
+                <a class="hover:opacity-90" href="/contact/">Contact</a>
+                <a class="hover:opacity-90" href="/products/">Products</a>
+                <a class="hover:opacity-90" href="/cart/">Cart</a>
+                {% if request.user.is_authenticated %}
+                    <span class="text-sm">Hi, {{ request.user.username }}</span>
+                    <a class="px-3 py-1 rounded bg-white/20 hover:bg-white/30" href="/accounts/logout/">Logout</a>
+                {% else %}
+                    <a class="hover:opacity-90" href="/accounts/login/">Login</a>
+                    <a class="px-3 py-1 rounded bg-white/20 hover:bg-white/30" href="/accounts/register/">Sign up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        {% if messages %}
+            <div class="space-y-2 mb-4">
+                {% for message in messages %}
+                    <div class="p-3 rounded border {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-sm text-gray-600">
+            &copy; {% now "Y" %} Sanjay Shop. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Chatbot UI -->
+    <button id="chatbotBtn" class="chatbot-toggle bg-blue-600 hover:bg-blue-700 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg">
+        <i class="fa-solid fa-comment"></i>
+    </button>
+    <div id="chatbotPanel" class="chatbot-panel">
+        <div class="bg-blue-600 text-white px-4 py-3 flex items-center justify-between">
+            <span class="font-semibold">Product Assistant</span>
+            <button id="chatbotClose" class="text-white hover:text-gray-200">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div id="chatBody" class="p-3 space-y-3 h-[400px] overflow-y-auto bg-gray-50"></div>
+        <form id="chatForm" class="border-t p-2 flex gap-2">
+            <input id="chatInput" class="flex-1 border rounded px-3 py-2" placeholder="Ask about products..." />
+            <button class="px-4 py-2 bg-blue-600 text-white rounded">Send</button>
+        </form>
+    </div>
+
+    <script>
+        const btn = document.getElementById('chatbotBtn');
+        const panel = document.getElementById('chatbotPanel');
+        const closeBtn = document.getElementById('chatbotClose');
+        const form = document.getElementById('chatForm');
+        const input = document.getElementById('chatInput');
+        const body = document.getElementById('chatBody');
+
+        function addBubble(text, me=false){
+            const div = document.createElement('div');
+            div.className = me ? 'ml-auto max-w-[80%] bg-blue-600 text-white px-3 py-2 rounded-lg' : 'max-w-[80%] bg-white border px-3 py-2 rounded-lg';
+            div.textContent = text;
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        btn.addEventListener('click', ()=> panel.classList.toggle('active'));
+        closeBtn.addEventListener('click', ()=> panel.classList.remove('active'));
+        form.addEventListener('submit', async (e)=>{
+            e.preventDefault();
+            const q = input.value.trim();
+            if(!q) return;
+            addBubble(q, true);
+            input.value='';
+            const res = await fetch('/chatbot/ask/', { method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]}, body: JSON.stringify({question:q})});
+            const data = await res.json();
+            addBubble(data.answer || 'Sorry, no answer.');
+        });
+    </script>
+</body>
+</html>
+
+

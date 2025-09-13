@@ -1,0 +1,64 @@
+{% extends 'base/base.html' %}
+{% block title %}Products - Sanjay Shop{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Products</h1>
+
+<form method="get" class="mb-6 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+  <div class="md:col-span-2">
+    <label class="block text-sm">Search</label>
+    <input name="q" value="{{ q|default:'' }}" class="border rounded w-full px-3 py-2" placeholder="Search products" />
+  </div>
+  <div>
+    <label class="block text-sm">Category</label>
+    <select name="category" class="border rounded w-full px-3 py-2">
+      <option value="">All</option>
+      {% for c in categories %}
+      <option value="{{ c.slug }}" {% if current_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="block text-sm">Sort</label>
+    <select name="sort" class="border rounded w-full px-3 py-2">
+      <option value="">Title</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+    </select>
+  </div>
+  <div>
+    <button class="px-4 py-2 bg-blue-600 text-white rounded">Apply</button>
+  </div>
+</form>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {% for p in products %}
+  <a href="/products/{{ p.slug }}/" class="block bg-white border rounded hover:shadow transition-shadow">
+    {% if p.image %}
+      <img src="{{ p.image.url }}" class="w-full h-56 object-cover rounded-t" alt="{{ p.title }}" />
+    {% else %}
+      <div class="w-full h-56 bg-gray-200 rounded-t"></div>
+    {% endif %}
+    <div class="p-4">
+      <div class="font-semibold truncate">{{ p.title }}</div>
+      <div class="text-gray-600">${{ p.price|floatformat:2 }}</div>
+    </div>
+  </a>
+  {% empty %}
+  <p>No products available yet.</p>
+  {% endfor %}
+</div>
+
+{% if page_obj %}
+<div class="flex justify-center mt-8 gap-2">
+  {% if page_obj.has_previous %}
+    <a class="px-3 py-1 border rounded" href="?{% if q %}q={{ q }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page_obj.previous_page_number }}">Prev</a>
+  {% endif %}
+  <span class="px-3 py-1">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a class="px-3 py-1 border rounded" href="?{% if q %}q={{ q }}&{% endif %}{% if current_category %}category={{ current_category }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+

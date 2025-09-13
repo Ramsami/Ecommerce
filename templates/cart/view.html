@@ -1,0 +1,35 @@
+{% extends 'base/base.html' %}
+{% block title %}Your Cart - Sanjay Shop{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Your Cart</h1>
+{% if cart.items.all|length %}
+<div class="space-y-4">
+  {% for item in cart.items.all %}
+  <div class="flex items-center justify-between bg-white border rounded p-4">
+    <div class="flex items-center gap-4">
+      {% if item.product.image %}
+      <img src="{{ item.product.image.url }}" class="w-16 h-16 object-cover rounded" />
+      {% endif %}
+      <div>
+        <div class="font-semibold">{{ item.product.title }}</div>
+        <div class="text-sm text-gray-600">Qty: {{ item.quantity }}</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <div class="font-semibold">${{ item.subtotal|floatformat:2 }}</div>
+      <a href="/cart/remove/{{ item.product.slug }}/" class="text-red-600">Remove</a>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="flex items-center justify-between p-4 bg-gray-100 rounded">
+    <div class="text-lg">Total</div>
+    <div class="text-2xl font-extrabold">${{ cart.total|floatformat:2 }}</div>
+  </div>
+  <a href="/orders/checkout/" class="inline-block px-5 py-3 bg-green-600 text-white rounded shadow hover:shadow-md">Checkout</a>
+</div>
+{% else %}
+<p>Your cart is empty.</p>
+{% endif %}
+{% endblock %}
+
+

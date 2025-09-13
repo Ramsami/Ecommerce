@@ -1,0 +1,28 @@
+{% extends 'base/base.html' %}
+{% block title %}Login - Sanjay Shop{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Login</h1>
+<form method="post" class="max-w-md bg-white p-6 border rounded space-y-4">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div>
+    <label class="block text-sm">Username</label>
+    {{ form.username }}
+  </div>
+  <div>
+    <label class="block text-sm">Password</label>
+    {{ form.password }}
+  </div>
+  <button class="px-4 py-2 bg-blue-600 text-white rounded">Login</button>
+  <a class="ml-3 text-sm text-blue-600" href="/accounts/register/">Create an account</a>
+  <script>
+    // Simple helper to add classes when django-crispy-forms isn't used
+    (function(){
+      document.querySelectorAll('input').forEach(i=>{
+        if(!i.className.includes('border')) i.className+=' border rounded w-full px-3 py-2';
+      });
+    })();
+  </script>
+{% endblock %}
+
+

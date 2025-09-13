@@ -1,0 +1,29 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ product.title }} - Sanjay Shop{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+  <div>
+    {% if product.image %}
+      <img src="{{ product.image.url }}" class="w-full rounded border shadow" alt="{{ product.title }}" />
+    {% else %}
+      <div class="w-full h-80 bg-gray-200 rounded"></div>
+    {% endif %}
+  </div>
+  <div>
+    <h1 class="text-3xl font-bold mb-2">{{ product.title }}</h1>
+    <div class="text-2xl text-gray-800 mb-4 font-semibold">${{ product.price|floatformat:2 }}</div>
+    <p class="text-gray-700 mb-6 leading-relaxed">{{ product.description }}</p>
+    {% if request.user.is_authenticated %}
+      <div class="flex gap-3">
+        <a href="/cart/add/{{ product.slug }}/" class="px-5 py-3 bg-blue-600 text-white rounded">Add to Cart</a>
+        <a href="/cart/add/{{ product.slug }}/?next=/orders/checkout/" class="px-5 py-3 bg-green-600 text-white rounded">Buy Now</a>
+      </div>
+    {% else %}
+      <div class="text-sm text-gray-600 mb-2">Login to add to cart</div>
+      <a href="/accounts/login/?next=/products/{{ product.slug }}/" class="px-5 py-3 bg-gray-800 text-white rounded">Login</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+
